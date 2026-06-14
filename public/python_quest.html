@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Python Quest 🐍</title>
+<link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700;900&family=Nunito:wght@400;600;700;800&family=Fira+Code:wght@400;600&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#060d18;--surf:#0d1826;--card:#111f2e;
+  --blue:#3b82f6;--grn:#22c55e;--red:#ef4444;--amb:#f59e0b;
+  --pur:#a855f7;--teal:#06b6d4;--py:#f7c948;
+  --txt:#e2e8f0;--mut:#64748b;--mut2:#94a3b8;
+}
+body{font-family:'Nunito',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;padding:1rem;overflow-x:hidden}
+body::before{content:'';position:fixed;inset:0;background:radial-gradient(ellipse at 10% 10%,rgba(59,130,246,.07) 0%,transparent 55%),radial-gradient(ellipse at 90% 90%,rgba(247,201,72,.05) 0%,transparent 55%);pointer-events:none;z-index:0}
+
+header{text-align:center;padding:2.5rem 1rem 1.8rem;position:relative;z-index:1}
+.logo{display:inline-flex;align-items:center;gap:14px;margin-bottom:.8rem}
+.snake-icon{width:48px;height:48px}
+h1{font-family:'Orbitron',monospace;font-size:clamp(1.5rem,5vw,2.6rem);font-weight:900;background:linear-gradient(135deg,#3b82f6,#f7c948);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;letter-spacing:2px}
+.sub{color:var(--mut2);font-size:.95rem;font-weight:600;margin-bottom:1rem}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(59,130,246,.1);border:1px solid rgba(59,130,246,.25);border-radius:20px;padding:.35rem 1rem;font-size:.78rem;color:var(--blue);font-weight:700}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:1.4rem;max-width:920px;margin:0 auto;position:relative;z-index:1}
+
+.card{background:var(--card);border-radius:22px;overflow:hidden;border:1px solid rgba(255,255,255,.06);transition:transform .3s,border-color .3s}
+.card:hover{transform:translateY(-5px)}
+.card[data-c="blue"]:hover{border-color:rgba(59,130,246,.3)}
+.card[data-c="red"]:hover{border-color:rgba(239,68,68,.3)}
+.card[data-c="amb"]:hover{border-color:rgba(245,158,11,.3)}
+.card[data-c="grn"]:hover{border-color:rgba(34,197,94,.3)}
+.card[data-c="pur"]:hover{border-color:rgba(168,85,247,.3)}
+
+.vis{display:flex;align-items:center;justify-content:center;padding:1.2rem;min-height:200px;position:relative;overflow:hidden}
+.card[data-c="blue"] .vis{background:radial-gradient(ellipse at 50% 40%,rgba(59,130,246,.14) 0%,rgba(11,18,28,.9) 75%)}
+.card[data-c="red"] .vis{background:radial-gradient(ellipse at 50% 40%,rgba(239,68,68,.13) 0%,rgba(11,18,28,.9) 75%)}
+.card[data-c="amb"] .vis{background:radial-gradient(ellipse at 50% 40%,rgba(245,158,11,.12) 0%,rgba(11,18,28,.9) 75%)}
+.card[data-c="grn"] .vis{background:radial-gradient(ellipse at 50% 40%,rgba(34,197,94,.12) 0%,rgba(11,18,28,.9) 75%)}
+.card[data-c="pur"] .vis{background:radial-gradient(ellipse at 50% 40%,rgba(168,85,247,.13) 0%,rgba(11,18,28,.9) 75%)}
+
+.chead{padding:1.1rem 1.4rem 0;display:flex;align-items:center;gap:10px}
+.num{font-family:'Orbitron',monospace;font-size:.68rem;font-weight:700;padding:3px 9px;border-radius:20px;letter-spacing:1px}
+.card[data-c="blue"] .num{background:rgba(59,130,246,.18);color:var(--blue);border:1px solid rgba(59,130,246,.35)}
+.card[data-c="red"] .num{background:rgba(239,68,68,.18);color:var(--red);border:1px solid rgba(239,68,68,.35)}
+.card[data-c="amb"] .num{background:rgba(245,158,11,.18);color:var(--amb);border:1px solid rgba(245,158,11,.35)}
+.card[data-c="grn"] .num{background:rgba(34,197,94,.18);color:var(--grn);border:1px solid rgba(34,197,94,.35)}
+.card[data-c="pur"] .num{background:rgba(168,85,247,.18);color:var(--pur);border:1px solid rgba(168,85,247,.35)}
+.ctitle{font-family:'Orbitron',monospace;font-size:.9rem;font-weight:700}
+
+.btn{width:calc(100% - 2.8rem);margin:.8rem 1.4rem;padding:.65rem;border:none;border-radius:12px;cursor:pointer;font-family:'Nunito',sans-serif;font-size:.88rem;font-weight:800;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .2s}
+.card[data-c="blue"] .btn{background:rgba(59,130,246,.13);color:var(--blue);border:1px solid rgba(59,130,246,.28)}
+.card[data-c="red"] .btn{background:rgba(239,68,68,.13);color:var(--red);border:1px solid rgba(239,68,68,.28)}
+.card[data-c="amb"] .btn{background:rgba(245,158,11,.13);color:var(--amb);border:1px solid rgba(245,158,11,.28)}
+.card[data-c="grn"] .btn{background:rgba(34,197,94,.13);color:var(--grn);border:1px solid rgba(34,197,94,.28)}
+.card[data-c="pur"] .btn{background:rgba(168,85,247,.13);color:var(--pur);border:1px solid rgba(168,85,247,.28)}
+.btn:hover{opacity:.8}.btn:active{transform:scale(.97)}
+.arr{transition:transform .35s;font-size:.82rem}
+
+.content{max-height:0;overflow:hidden;transition:max-height .55s cubic-bezier(.4,0,.2,1)}
+.content.open{max-height:800px}
+.cin{padding:0 1.4rem 1.4rem}
+.cin p{color:var(--mut2);font-size:.88rem;line-height:1.78;margin-bottom:.85rem}
+strong{color:var(--txt)}
+
+.code{background:#040a12;border-radius:12px;padding:.85rem 1.1rem;font-family:'Fira Code',monospace;font-size:.8rem;line-height:1.95;border-left:3px solid;overflow-x:auto}
+.card[data-c="blue"] .code{border-color:var(--blue)}
+.card[data-c="red"] .code{border-color:var(--red)}
+.card[data-c="amb"] .code{border-color:var(--amb)}
+.card[data-c="grn"] .code{border-color:var(--grn)}
+.card[data-c="pur"] .code{border-color:var(--pur)}
+.kw{color:#c084fc;font-weight:600}
+.fn{color:#60a5fa}
+.val{color:#4ade80}
+.str{color:#fb923c}
+.cmt{color:#3a4f66;font-style:italic}
+.err{color:var(--red);font-weight:600}
+.ok{color:var(--grn)}
+
+.chips{display:flex;flex-wrap:wrap;gap:7px;margin-top:.9rem}
+.chip{font-family:'Fira Code',monospace;font-size:.72rem;padding:4px 10px;border-radius:8px;font-weight:600;border:1px solid}
+.chip-red{background:rgba(239,68,68,.12);color:var(--red);border-color:rgba(239,68,68,.3)}
+.chip-amb{background:rgba(245,158,11,.12);color:var(--amb);border-color:rgba(245,158,11,.3)}
+.chip-blue{background:rgba(59,130,246,.12);color:var(--blue);border-color:rgba(59,130,246,.3)}
+.chip-grn{background:rgba(34,197,94,.12);color:var(--grn);border-color:rgba(34,197,94,.3)}
+.chip-pur{background:rgba(168,85,247,.12);color:var(--pur);border-color:rgba(168,85,247,.3)}
+
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:.9rem}
+.cmpbox{border-radius:10px;padding:.7rem .85rem;border:1px solid}
+.cmpbox-blue{background:rgba(59,130,246,.07);border-color:rgba(59,130,246,.25)}
+.cmpbox-amb{background:rgba(245,158,11,.07);border-color:rgba(245,158,11,.25)}
+.cmplabel{font-size:.68rem;font-weight:800;letter-spacing:.8px;margin-bottom:.4rem;font-family:'Orbitron',monospace}
+.cmpbox-blue .cmplabel{color:var(--blue)}
+.cmpbox-amb .cmplabel{color:var(--amb)}
+.cmpbox p{font-size:.78rem;color:var(--mut2);line-height:1.5}
+
+.steps{list-style:none;margin-top:.85rem}
+.steps li{display:flex;align-items:flex-start;gap:9px;margin-bottom:.6rem;font-size:.87rem;color:var(--mut2)}
+.sn{min-width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:.68rem;font-weight:800;flex-shrink:0;margin-top:1px}
+.card[data-c="blue"] .sn{background:rgba(59,130,246,.2);color:var(--blue)}
+.card[data-c="red"] .sn{background:rgba(239,68,68,.2);color:var(--red)}
+.card[data-c="amb"] .sn{background:rgba(245,158,11,.2);color:var(--amb)}
+.card[data-c="grn"] .sn{background:rgba(34,197,94,.2);color:var(--grn)}
+.card[data-c="pur"] .sn{background:rgba(168,85,247,.2);color:var(--pur)}
+
+footer{text-align:center;padding:2.5rem 1rem 1.5rem;color:var(--mut);font-size:.8rem;position:relative;z-index:1}
+
+@keyframes fl{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+.fl{animation:fl 3.5s ease-in-out infinite}
+
+@media(max-width:640px){.grid{grid-template-columns:1fr}.cmp{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg class="snake-icon" viewBox="0 0 48 48" fill="none">
+      <path d="M24 6 C14 6 10 11 10 18 L10 22 L24 22 L24 26 L10 26 C6 26 4 30 4 34 C4 40 8 44 16 44 L20 44 L20 40 L16 40 C11 40 8 38 8 34 C8 30 9 30 10 30 L28 30 C32 30 34 27 34 24 L34 18 C34 11 30 6 24 6Z" fill="#3b82f6" opacity=".9"/>
+      <path d="M24 42 C34 42 38 37 38 30 L38 26 L24 26 L24 22 L38 22 C42 22 44 18 44 14 C44 8 40 4 32 4 L28 4 L28 8 L32 8 C37 8 40 10 40 14 C40 18 39 18 38 18 L20 18 C16 18 14 21 14 24 L14 30 C14 37 18 42 24 42Z" fill="#f7c948" opacity=".9"/>
+      <circle cx="13" cy="16" r="2.5" fill="white"/>
+      <circle cx="35" cy="32" r="2.5" fill="white"/>
+      <circle cx="13.8" cy="15.8" r="1" fill="#060d18"/>
+      <circle cx="35.8" cy="31.8" r="1" fill="#060d18"/>
+    </svg>
+    <h1>PYTHON QUEST</h1>
+  </div>
+  <p class="sub">Comprends comment Python fonctionne vraiment</p>
+  <div class="pill">👆 Clique sur chaque carte pour découvrir</div>
+</header>
+
+<div class="grid">
+
+<!-- CARD 1 : INTERPRÉTEUR vs COMPILATEUR -->
+<div class="card" data-c="blue">
+  <div class="vis">
+    <svg width="270" height="195" viewBox="0 0 270 195" fill="none" class="fl">
+      <text x="60" y="18" text-anchor="middle" fill="#3b82f6" font-family="Orbitron,monospace" font-size="8" font-weight="700" opacity=".8">PYTHON</text>
+      <rect x="8" y="24" width="104" height="88" rx="10" fill="rgba(59,130,246,.07)" stroke="rgba(59,130,246,.3)" stroke-width="1.2"/>
+      <rect x="14" y="32" width="50" height="6" rx="3" fill="#3b82f6" opacity=".4"/>
+      <rect x="14" y="44" width="70" height="6" rx="3" fill="#3b82f6" opacity=".3"/>
+      <rect x="14" y="56" width="40" height="6" rx="3" fill="#3b82f6" opacity=".4"/>
+      <rect x="14" y="68" width="60" height="6" rx="3" fill="#3b82f6" opacity=".2"/>
+      <rect x="14" y="80" width="48" height="6" rx="3" fill="#3b82f6" opacity=".35"/>
+      <rect x="14" y="92" width="72" height="6" rx="3" fill="#3b82f6" opacity=".25"/>
+      <line x1="114" y1="35" x2="140" y2="35" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="3 2" opacity=".7"/>
+      <line x1="114" y1="47" x2="140" y2="47" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="3 2" opacity=".55"/>
+      <line x1="114" y1="59" x2="140" y2="59" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="3 2" opacity=".4"/>
+      <line x1="114" y1="71" x2="140" y2="71" stroke="#3b82f6" stroke-width="1.5" stroke-dasharray="3 2" opacity=".25"/>
+      <circle cx="155" cy="59" r="28" fill="rgba(59,130,246,.1)" stroke="#3b82f6" stroke-width="1.5"/>
+      <text x="155" y="54" text-anchor="middle" fill="#3b82f6" font-family="Orbitron,monospace" font-size="9" font-weight="700">🐍</text>
+      <text x="155" y="68" text-anchor="middle" fill="#3b82f6" font-family="Orbitron,monospace" font-size="7.5">LIT &amp;</text>
+      <text x="155" y="78" text-anchor="middle" fill="#3b82f6" font-family="Orbitron,monospace" font-size="7.5">EXÉCUTE</text>
+      <line x1="184" y1="59" x2="204" y2="59" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="200,54 212,59 200,64" fill="#22c55e"/>
+      <rect x="212" y="30" width="50" height="58" rx="8" fill="rgba(34,197,94,.08)" stroke="rgba(34,197,94,.3)" stroke-width="1.2"/>
+      <rect x="218" y="38" width="30" height="5" rx="2" fill="#22c55e" opacity=".7"/>
+      <rect x="218" y="48" width="24" height="5" rx="2" fill="#22c55e" opacity=".55"/>
+      <rect x="218" y="58" width="28" height="5" rx="2" fill="#22c55e" opacity=".4"/>
+      <rect x="218" y="68" width="20" height="5" rx="2" fill="#22c55e" opacity=".25"/>
+      <rect x="30" y="118" width="90" height="20" rx="8" fill="rgba(59,130,246,.15)" stroke="rgba(59,130,246,.4)" stroke-width="1"/>
+      <text x="75" y="132" text-anchor="middle" fill="#3b82f6" font-family="Nunito,sans-serif" font-size="10" font-weight="800">✓ ligne par ligne</text>
+      <text x="237" y="97" text-anchor="middle" fill="rgba(34,197,94,.6)" font-family="Nunito,sans-serif" font-size="9" font-weight="700">OUTPUT</text>
+      <line x1="8" y1="150" x2="262" y2="150" stroke="rgba(255,255,255,.06)" stroke-width="1"/>
+      <text x="135" y="163" text-anchor="middle" fill="rgba(245,158,11,.7)" font-family="Orbitron,monospace" font-size="8" font-weight="700">COMPILATEUR (ex: C, Java)</text>
+      <rect x="12" y="170" width="44" height="18" rx="6" fill="rgba(245,158,11,.1)" stroke="rgba(245,158,11,.35)" stroke-width="1"/>
+      <text x="34" y="182" text-anchor="middle" fill="#f59e0b" font-family="Nunito,sans-serif" font-size="8" font-weight="700">code</text>
+      <line x1="57" y1="179" x2="70" y2="179" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+      <polygon points="67,175 75,179 67,183" fill="#f59e0b"/>
+      <rect x="76" y="170" width="52" height="18" rx="6" fill="rgba(245,158,11,.1)" stroke="rgba(245,158,11,.35)" stroke-width="1"/>
+      <text x="102" y="182" text-anchor="middle" fill="#f59e0b" font-family="Nunito,sans-serif" font-size="8" font-weight="700">compile</text>
+      <line x1="130" y1="179" x2="143" y2="179" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+      <polygon points="140,175 148,179 140,183" fill="#f59e0b"/>
+      <rect x="149" y="170" width="60" height="18" rx="6" fill="rgba(245,158,11,.1)" stroke="rgba(245,158,11,.35)" stroke-width="1"/>
+      <text x="179" y="182" text-anchor="middle" fill="#f59e0b" font-family="Nunito,sans-serif" font-size="8" font-weight="700">exécutable</text>
+      <line x1="211" y1="179" x2="224" y2="179" stroke="#f59e0b" stroke-width="1.5" stroke-linecap="round"/>
+      <polygon points="221,175 229,179 221,183" fill="#f59e0b"/>
+      <rect x="230" y="170" width="34" height="18" rx="6" fill="rgba(34,197,94,.1)" stroke="rgba(34,197,94,.35)" stroke-width="1"/>
+      <text x="247" y="182" text-anchor="middle" fill="#22c55e" font-family="Nunito,sans-serif" font-size="8" font-weight="700">run!</text>
+    </svg>
+  </div>
+  <div class="chead"><span class="num">01</span><span class="ctitle">Interpréteur</span></div>
+  <button class="btn" onclick="tog(this)"><span class="lbl">📖 Voir l'explication</span><span class="arr">▼</span></button>
+  <div class="content"><div class="cin">
+    <p>Python est un langage <strong>interprété</strong> : le code est lu et exécuté <strong>ligne par ligne</strong>, en direct, sans étape de traduction préalable.</p>
+    <div class="cmp">
+      <div class="cmpbox cmpbox-blue">
+        <div class="cmplabel">🐍 Interpréteur</div>
+        <p>Lit et exécute <strong>ligne par ligne</strong>. Si erreur ligne 5 → les lignes 1–4 ont déjà tourné.</p>
+      </div>
+      <div class="cmpbox cmpbox-amb">
+        <div class="cmplabel">⚙️ Compilateur</div>
+        <p>Traduit <strong>tout le code</strong> en binaire d'abord, puis exécute. Plus rapide mais moins souple.</p>
+      </div>
+    </div>
+    <div class="code" style="margin-top:.9rem">
+      <span class="cmt"># Python interprète ça directement</span><br>
+      <span class="fn">print</span>(<span class="str">"Bonjour !"</span>)&nbsp;&nbsp;<span class="ok">✓ exécuté</span><br>
+      <span class="fn">print</span>(<span class="str">"Ligne 2"</span>)&nbsp;&nbsp;&nbsp;<span class="ok">✓ exécuté</span><br>
+      <span class="fn">print</span>(<span class="str">"Ligne 3"</span>)&nbsp;&nbsp;&nbsp;<span class="ok">✓ exécuté</span>
+    </div>
+  </div></div>
+</div>
+
+<!-- CARD 2 : SYNTAXERROR -->
+<div class="card" data-c="red">
+  <div class="vis">
+    <svg width="270" height="195" viewBox="0 0 270 195" fill="none" class="fl" style="animation-delay:.5s">
+      <rect x="10" y="10" width="250" height="130" rx="12" fill="rgba(239,68,68,.06)" stroke="rgba(239,68,68,.25)" stroke-width="1.5"/>
+      <rect x="10" y="10" width="250" height="24" rx="12" fill="rgba(239,68,68,.1)"/>
+      <rect x="10" y="22" width="250" height="12" fill="rgba(239,68,68,.1)"/>
+      <circle cx="24" cy="22" r="5" fill="rgba(239,68,68,.5)"/>
+      <circle cx="38" cy="22" r="5" fill="rgba(245,158,11,.4)"/>
+      <circle cx="52" cy="22" r="5" fill="rgba(34,197,94,.4)"/>
+      <text x="135" y="27" text-anchor="middle" fill="rgba(255,255,255,.4)" font-family="Nunito,sans-serif" font-size="9">main.py</text>
+      <text x="22" y="52" fill="rgba(255,255,255,.25)" font-family="Fira Code,monospace" font-size="9">1</text>
+      <text x="38" y="52" fill="#c084fc" font-family="Fira Code,monospace" font-size="10" font-weight="600">if</text>
+      <text x="58" y="52" fill="#94a3b8" font-family="Fira Code,monospace" font-size="10">x &gt; 5</text>
+      <text x="108" y="52" fill="#ef4444" font-family="Fira Code,monospace" font-size="10" font-weight="700">  ← il manque :</text>
+      <rect x="38" y="54" width="65" height="3" rx="1.5" fill="#ef4444" opacity=".8"/>
+      <rect x="12" y="62" width="246" height="18" rx="4" fill="rgba(239,68,68,.15)"/>
+      <text x="22" y="75" fill="rgba(255,255,255,.25)" font-family="Fira Code,monospace" font-size="9">2</text>
+      <text x="38" y="75" fill="#fb923c" font-family="Fira Code,monospace" font-size="10">    prnt("oops")</text>
+      <path d="M46 80 Q48 82 50 80 Q52 78 54 80 Q56 82 58 80 Q60 78 62 80 Q64 82 66 80 Q68 78 70 80 Q72 82 74 80 Q76 78 78 80" stroke="#ef4444" stroke-width="1.5" fill="none" opacity=".9"/>
+      <text x="22" y="97" fill="rgba(255,255,255,.25)" font-family="Fira Code,monospace" font-size="9">3</text>
+      <text x="38" y="97" fill="#94a3b8" font-family="Fira Code,monospace" font-size="10" opacity=".5">    ...</text>
+      <rect x="16" y="108" width="238" height="26" rx="8" fill="rgba(239,68,68,.2)" stroke="rgba(239,68,68,.5)" stroke-width="1.2"/>
+      <text x="26" y="118" fill="#ef4444" font-family="Fira Code,monospace" font-size="8" font-weight="700">⚠ SyntaxError:</text>
+      <text x="26" y="128" fill="#f87171" font-family="Fira Code,monospace" font-size="8">expected ':' (line 1)</text>
+      <polygon points="215,148 240,182 190,182" fill="rgba(239,68,68,.15)" stroke="#ef4444" stroke-width="2"/>
+      <text x="215" y="174" text-anchor="middle" fill="#ef4444" font-family="monospace" font-size="18" font-weight="900">!</text>
+      <text x="100" y="158" text-anchor="middle" fill="rgba(239,68,68,.6)" font-family="Orbitron,monospace" font-size="8" font-weight="700">ERREUR DÉTECTÉE AVANT L'EXÉCUTION</text>
+    </svg>
+  </div>
+  <div class="chead"><span class="num">02</span><span class="ctitle">Erreur de Syntaxe</span></div>
+  <button class="btn" onclick="tog(this)"><span class="lbl">📖 Voir l'explication</span><span class="arr">▼</span></button>
+  <div class="content"><div class="cin">
+    <p>Une <strong>SyntaxError</strong> signifie que Python ne comprend pas ce que tu as écrit — comme une faute de grammaire. Le programme <strong>refuse même de démarrer</strong>.</p>
+    <div class="chips">
+      <span class="chip chip-red">SyntaxError</span>
+      <span class="chip chip-red">IndentationError</span>
+      <span class="chip chip-red">( ) manquante</span>
+      <span class="chip chip-red">: oublié</span>
+    </div>
+    <div class="code" style="margin-top:.9rem">
+      <span class="cmt"># ✗ Erreurs fréquentes</span><br>
+      <span class="kw">if</span> x &gt; 5&nbsp;&nbsp;&nbsp;&nbsp;<span class="err">← manque :</span><br>
+      <span class="fn">print</span> <span class="str">"salut"</span>&nbsp;<span class="err">← manque ()</span><br>
+      <span class="cmt"># ✓ Corrections</span><br>
+      <span class="kw">if</span> x &gt; 5<span class="ok">:</span><br>
+      <span class="fn">print</span><span class="ok">(</span><span class="str">"salut"</span><span class="ok">)</span>
+    </div>
+    <ul class="steps" style="margin-top:.85rem">
+      <li><span class="sn">1</span>Python détecte l'erreur <strong>avant même de lancer</strong> le programme</li>
+      <li><span class="sn">2</span>Il t'indique <strong>le numéro de ligne</strong> où se situe le problème</li>
+      <li><span class="sn">3</span>Lis le message d'erreur — il est souvent <strong>très précis</strong></li>
+    </ul>
+  </div></div>
+</div>
+
+<!-- CARD 3 : ERREURS D'EXÉCUTION -->
+<div class="card" data-c="amb">
+  <div class="vis">
+    <svg width="270" height="195" viewBox="0 0 270 195" fill="none" class="fl" style="animation-delay:1s">
+      <rect x="15" y="20" width="240" height="14" rx="7" fill="rgba(245,158,11,.1)" stroke="rgba(245,158,11,.3)" stroke-width="1"/>
+      <rect x="15" y="20" width="155" height="14" rx="7" fill="rgba(245,158,11,.3)"/>
+      <text x="175" y="31" fill="#f59e0b" font-family="Nunito,sans-serif" font-size="9" font-weight="700">65% … CRASH 💥</text>
+      <rect x="8" y="50" width="78" height="80" rx="12" fill="rgba(245,158,11,.08)" stroke="rgba(245,158,11,.35)" stroke-width="1.2"/>
+      <text x="47" y="72" text-anchor="middle" fill="#f59e0b" font-family="monospace" font-size="22">🔍</text>
+      <text x="47" y="90" text-anchor="middle" fill="#f59e0b" font-family="Orbitron,monospace" font-size="7" font-weight="700">NameError</text>
+      <text x="47" y="103" text-anchor="middle" fill="rgba(245,158,11,.6)" font-family="Nunito,sans-serif" font-size="8">variable</text>
+      <text x="47" y="115" text-anchor="middle" fill="rgba(245,158,11,.6)" font-family="Nunito,sans-serif" font-size="8">inconnue</text>
+      <rect x="10" y="134" width="74" height="14" rx="4" fill="rgba(245,158,11,.1)"/>
+      <text x="47" y="144" text-anchor="middle" fill="#f59e0b" font-family="Fira Code,monospace" font-size="7.5">print(agee)</text>
+      <rect x="96" y="50" width="78" height="80" rx="12" fill="rgba(239,68,68,.08)" stroke="rgba(239,68,68,.35)" stroke-width="1.2"/>
+      <text x="135" y="72" text-anchor="middle" fill="#ef4444" font-family="monospace" font-size="22">🔢</text>
+      <text x="135" y="90" text-anchor="middle" fill="#ef4444" font-family="Orbitron,monospace" font-size="7" font-weight="700">TypeError</text>
+      <text x="135" y="103" text-anchor="middle" fill="rgba(239,68,68,.6)" font-family="Nunito,sans-serif" font-size="8">mauvais</text>
+      <text x="135" y="115" text-anchor="middle" fill="rgba(239,68,68,.6)" font-family="Nunito,sans-serif" font-size="8">type</text>
+      <rect x="98" y="134" width="74" height="14" rx="4" fill="rgba(239,68,68,.1)"/>
+      <text x="135" y="144" text-anchor="middle" fill="#ef4444" font-family="Fira Code,monospace" font-size="7.5">"5" + 3</text>
+      <rect x="184" y="50" width="78" height="80" rx="12" fill="rgba(168,85,247,.08)" stroke="rgba(168,85,247,.35)" stroke-width="1.2"/>
+      <text x="223" y="72" text-anchor="middle" fill="#a855f7" font-family="monospace" font-size="22">÷</text>
+      <text x="223" y="90" text-anchor="middle" fill="#a855f7" font-family="Orbitron,monospace" font-size="6.5" font-weight="700">ZeroDivision</text>
+      <text x="223" y="103" text-anchor="middle" fill="rgba(168,85,247,.6)" font-family="Nunito,sans-serif" font-size="8">division</text>
+      <text x="223" y="115" text-anchor="middle" fill="rgba(168,85,247,.6)" font-family="Nunito,sans-serif" font-size="8">par zéro</text>
+      <rect x="186" y="134" width="74" height="14" rx="4" fill="rgba(168,85,247,.1)"/>
+      <text x="223" y="144" text-anchor="middle" fill="#a855f7" font-family="Fira Code,monospace" font-size="7.5">10 / 0</text>
+      <rect x="8" y="158" width="254" height="30" rx="8" fill="rgba(245,158,11,.08)" stroke="rgba(245,158,11,.2)" stroke-width="1"/>
+      <text x="135" y="170" text-anchor="middle" fill="rgba(245,158,11,.7)" font-family="Nunito,sans-serif" font-size="9" font-weight="700">💡 Le programme démarre puis plante en cours d'exécution</text>
+      <text x="135" y="182" text-anchor="middle" fill="rgba(245,158,11,.5)" font-family="Nunito,sans-serif" font-size="8">Traceback → lis de bas en haut !</text>
+    </svg>
+  </div>
+  <div class="chead"><span class="num">03</span><span class="ctitle">Erreurs d'Exécution</span></div>
+  <button class="btn" onclick="tog(this)"><span class="lbl">📖 Voir l'explication</span><span class="arr">▼</span></button>
+  <div class="content"><div class="cin">
+    <p>Ces erreurs <strong>n'apparaissent qu'au lancement</strong> du programme. Il démarre, puis plante à la ligne problématique.</p>
+    <div class="code">
+      <span class="cmt"># NameError → variable inconnue</span><br>
+      <span class="fn">print</span>(agee)&nbsp;&nbsp;<span class="err">← "agee" ? 🤔</span><br><br>
+      <span class="cmt"># TypeError → types incompatibles</span><br>
+      <span class="str">"5"</span> + <span class="val">3</span>&nbsp;&nbsp;&nbsp;&nbsp;<span class="err">← str + int 🚫</span><br><br>
+      <span class="cmt"># ZeroDivisionError</span><br>
+      <span class="val">10</span> / <span class="val">0</span>&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;<span class="err">← impossible ✗</span>
+    </div>
+    <ul class="steps" style="margin-top:.85rem">
+      <li><span class="sn">!</span>Lis le <strong>Traceback</strong> (le message d'erreur) <strong>de bas en haut</strong></li>
+      <li><span class="sn">N</span><strong>NameError</strong> : faute de frappe dans un nom de variable</li>
+      <li><span class="sn">T</span><strong>TypeError</strong> : tu mélanges des types (texte + nombre)</li>
+      <li><span class="sn">÷</span><strong>ZeroDivisionError</strong> : on ne divise jamais par 0</li>
+    </ul>
+  </div></div>
+</div>
+
+<!-- CARD 4 : ERREUR LOGIQUE -->
+<div class="card" data-c="grn">
+  <div class="vis">
+    <svg width="270" height="195" viewBox="0 0 270 195" fill="none" class="fl" style="animation-delay:1.5s">
+      <rect x="10" y="14" width="110" height="90" rx="12" fill="rgba(34,197,94,.07)" stroke="rgba(34,197,94,.25)" stroke-width="1.2"/>
+      <text x="65" y="32" text-anchor="middle" fill="rgba(34,197,94,.7)" font-family="Nunito,sans-serif" font-size="9" font-weight="700">CODE</text>
+      <rect x="18" y="40" width="60" height="5" rx="2.5" fill="rgba(34,197,94,.35)"/>
+      <rect x="18" y="52" width="80" height="5" rx="2.5" fill="rgba(34,197,94,.25)"/>
+      <rect x="18" y="64" width="50" height="5" rx="2.5" fill="rgba(34,197,94,.35)"/>
+      <rect x="18" y="76" width="72" height="5" rx="2.5" fill="rgba(34,197,94,.2)"/>
+      <rect x="18" y="88" width="82" height="12" rx="4" fill="rgba(34,197,94,.2)" stroke="rgba(34,197,94,.4)" stroke-width="1"/>
+      <text x="59" y="97" text-anchor="middle" fill="#22c55e" font-family="Nunito,sans-serif" font-size="8" font-weight="700">✓ Aucune erreur</text>
+      <line x1="122" y1="59" x2="144" y2="59" stroke="#22c55e" stroke-width="2" stroke-linecap="round"/>
+      <polygon points="140,54 152,59 140,64" fill="#22c55e"/>
+      <rect x="152" y="30" width="106" height="68" rx="12" fill="rgba(239,68,68,.07)" stroke="rgba(239,68,68,.3)" stroke-width="1.2"/>
+      <text x="205" y="50" text-anchor="middle" fill="#94a3b8" font-family="Nunito,sans-serif" font-size="9">attendu : <tspan fill="#22c55e" font-weight="700">10</tspan></text>
+      <text x="205" y="65" text-anchor="middle" fill="#94a3b8" font-family="Nunito,sans-serif" font-size="9">obtenu&nbsp;&nbsp;: <tspan fill="#ef4444" font-weight="700">100</tspan></text>
+      <text x="205" y="87" text-anchor="middle" fill="#ef4444" font-family="monospace" font-size="22" font-weight="900">?!</text>
+      <circle cx="90" cy="148" r="28" fill="rgba(34,197,94,.08)" stroke="rgba(34,197,94,.25)" stroke-width="1.5"/>
+      <text x="90" y="156" text-anchor="middle" font-family="monospace" font-size="28">🔎</text>
+      <rect x="126" y="130" width="130" height="50" rx="10" fill="rgba(34,197,94,.08)" stroke="rgba(34,197,94,.25)" stroke-width="1.2"/>
+      <circle cx="127" cy="156" r="3" fill="rgba(34,197,94,.3)"/>
+      <text x="193" y="148" text-anchor="middle" fill="#22c55e" font-family="Nunito,sans-serif" font-size="9" font-weight="700">Aucun message</text>
+      <text x="193" y="160" text-anchor="middle" fill="rgba(34,197,94,.7)" font-family="Nunito,sans-serif" font-size="8">d'erreur… mais le</text>
+      <text x="193" y="172" text-anchor="middle" fill="rgba(34,197,94,.7)" font-family="Nunito,sans-serif" font-size="8">résultat est FAUX !</text>
+    </svg>
+  </div>
+  <div class="chead"><span class="num">04</span><span class="ctitle">Erreur Logique</span></div>
+  <button class="btn" onclick="tog(this)"><span class="lbl">📖 Voir l'explication</span><span class="arr">▼</span></button>
+  <div class="content"><div class="cin">
+    <p>La pire des erreurs — Python ne se plaint pas, le programme tourne <strong>sans aucun message d'erreur</strong>, mais le résultat est <strong>faux</strong>. C'est une erreur dans ta logique.</p>
+    <div class="code">
+      <span class="cmt"># Calculer la moyenne de 3 notes</span><br>
+      a, b, c = <span class="val">10</span>, <span class="val">12</span>, <span class="val">8</span><br>
+      moyenne = a + b + c / <span class="val">3</span>&nbsp;&nbsp;<span class="err">← bug 🐛</span><br>
+      <span class="fn">print</span>(moyenne)&nbsp;&nbsp;<span class="err">← affiche 24.7 !</span><br><br>
+      <span class="cmt"># ✓ Correction avec parenthèses</span><br>
+      moyenne = (a + b + c) / <span class="val">3</span>&nbsp;<span class="ok">✓ correct</span>
+    </div>
+    <ul class="steps" style="margin-top:.85rem">
+      <li><span class="sn">🔎</span>Pas de message d'erreur → <strong>tu dois chercher toi-même</strong></li>
+      <li><span class="sn">🧪</span>Teste avec des <strong>valeurs dont tu connais le résultat</strong></li>
+      <li><span class="sn">!</span>Utilise <code>print()</code> pour afficher les valeurs intermédiaires</li>
+    </ul>
+  </div></div>
+</div>
+
+<!-- CARD 5 : INDENTATION -->
+<div class="card" data-c="pur">
+  <div class="vis">
+    <svg width="270" height="195" viewBox="0 0 270 195" fill="none" class="fl" style="animation-delay:2s">
+      <text x="60" y="18" text-anchor="middle" fill="#22c55e" font-family="Nunito,sans-serif" font-size="9" font-weight="800">✓ CORRECT</text>
+      <rect x="8" y="24" width="2" height="130" rx="1" fill="rgba(168,85,247,.3)"/>
+      <rect x="10" y="26" width="100" height="14" rx="4" fill="rgba(168,85,247,.1)"/>
+      <text x="16" y="37" fill="#c084fc" font-family="Fira Code,monospace" font-size="9" font-weight="600">if x &gt; 0:</text>
+      <rect x="10" y="44" width="4" height="14" rx="2" fill="#22c55e" opacity=".4"/>
+      <rect x="14" y="44" width="100" height="14" rx="4" fill="rgba(34,197,94,.1)"/>
+      <text x="18" y="55" fill="#4ade80" font-family="Fira Code,monospace" font-size="9">    print("pos")</text>
+      <rect x="10" y="62" width="100" height="14" rx="4" fill="rgba(168,85,247,.1)"/>
+      <text x="16" y="73" fill="#c084fc" font-family="Fira Code,monospace" font-size="9" font-weight="600">else:</text>
+      <rect x="10" y="80" width="4" height="14" rx="2" fill="#22c55e" opacity=".4"/>
+      <rect x="14" y="80" width="100" height="14" rx="4" fill="rgba(34,197,94,.1)"/>
+      <text x="18" y="91" fill="#4ade80" font-family="Fira Code,monospace" font-size="9">    print("neg")</text>
+      <rect x="10" y="100" width="100" height="14" rx="4" fill="rgba(168,85,247,.1)"/>
+      <text x="16" y="111" fill="#c084fc" font-family="Fira Code,monospace" font-size="9" font-weight="600">for i in range(3):</text>
+      <rect x="10" y="118" width="4" height="14" rx="2" fill="#22c55e" opacity=".4"/>
+      <rect x="14" y="118" width="100" height="14" rx="4" fill="rgba(34,197,94,.1)"/>
+      <text x="18" y="129" fill="#4ade80" font-family="Fira Code,monospace" font-size="9">    print(i)</text>
+      <rect x="8" y="144" width="104" height="40" rx="8" fill="rgba(168,85,247,.1)" stroke="rgba(168,85,247,.3)" stroke-width="1"/>
+      <text x="60" y="158" text-anchor="middle" fill="#a855f7" font-family="Nunito,sans-serif" font-size="9" font-weight="700">4 espaces = 1 niveau</text>
+      <rect x="18" y="163" width="8" height="8" rx="2" fill="rgba(168,85,247,.4)"/>
+      <rect x="30" y="163" width="8" height="8" rx="2" fill="rgba(168,85,247,.4)"/>
+      <rect x="42" y="163" width="8" height="8" rx="2" fill="rgba(168,85,247,.4)"/>
+      <rect x="54" y="163" width="8" height="8" rx="2" fill="rgba(168,85,247,.4)"/>
+      <text x="72" y="171" fill="rgba(168,85,247,.7)" font-family="Fira Code,monospace" font-size="8">= 1 bloc</text>
+      <line x1="120" y1="20" x2="120" y2="190" stroke="rgba(255,255,255,.08)" stroke-width="1" stroke-dasharray="5 4"/>
+      <text x="193" y="18" text-anchor="middle" fill="#ef4444" font-family="Nunito,sans-serif" font-size="9" font-weight="800">✗ INCORRECT</text>
+      <rect x="130" y="26" width="2" height="80" rx="1" fill="rgba(239,68,68,.3)"/>
+      <rect x="132" y="26" width="130" height="14" rx="4" fill="rgba(239,68,68,.08)"/>
+      <text x="138" y="37" fill="#c084fc" font-family="Fira Code,monospace" font-size="9" font-weight="600">if x &gt; 0:</text>
+      <rect x="132" y="44" width="130" height="14" rx="4" fill="rgba(239,68,68,.15)"/>
+      <text x="138" y="55" fill="#f87171" font-family="Fira Code,monospace" font-size="9">print("pos")</text>
+      <path d="M138 58 Q141 61 144 58 Q147 55 150 58 Q153 61 156 58 Q159 55 162 58 Q165 61 168 58" stroke="#ef4444" stroke-width="1.5" fill="none"/>
+      <rect x="132" y="66" width="130" height="28" rx="6" fill="rgba(239,68,68,.1)" stroke="rgba(239,68,68,.4)" stroke-width="1"/>
+      <text x="197" y="78" text-anchor="middle" fill="#ef4444" font-family="Fira Code,monospace" font-size="8" font-weight="700">IndentationError:</text>
+      <text x="197" y="89" text-anchor="middle" fill="#f87171" font-family="Fira Code,monospace" font-size="7.5">expected indented block</text>
+      <rect x="130" y="104" width="132" height="50" rx="8" fill="rgba(239,68,68,.05)" stroke="rgba(239,68,68,.2)" stroke-width="1"/>
+      <text x="196" y="120" text-anchor="middle" fill="#94a3b8" font-family="Nunito,sans-serif" font-size="9">En Python, l'indentation</text>
+      <text x="196" y="133" text-anchor="middle" fill="#94a3b8" font-family="Nunito,sans-serif" font-size="9">n'est pas optionnelle —</text>
+      <text x="196" y="146" text-anchor="middle" fill="#ef4444" font-family="Nunito,sans-serif" font-size="9" font-weight="700">c'est une règle stricte !</text>
+    </svg>
+  </div>
+  <div class="chead"><span class="num">05</span><span class="ctitle">Indentation Python</span></div>
+  <button class="btn" onclick="tog(this)"><span class="lbl">📖 Voir l'explication</span><span class="arr">▼</span></button>
+  <div class="content"><div class="cin">
+    <p>En Python, l'<strong>indentation</strong> (les espaces en début de ligne) n'est pas décorative — c'est elle qui <strong>structure le programme</strong>. Oublie-la et Python plante.</p>
+    <div class="code">
+      <span class="cmt"># ✗ Sans indentation → ERREUR</span><br>
+      <span class="kw">if</span> x &gt; <span class="val">0</span>:<br>
+      <span class="fn">print</span>(<span class="str">"positif"</span>)&nbsp;<span class="err">← IndentationError</span><br><br>
+      <span class="cmt"># ✓ Avec indentation → OK</span><br>
+      <span class="kw">if</span> x &gt; <span class="val">0</span>:<br>
+      &nbsp;&nbsp;&nbsp;&nbsp;<span class="fn">print</span>(<span class="str">"positif"</span>)&nbsp;<span class="ok">← 4 espaces</span>
+    </div>
+    <ul class="steps" style="margin-top:.85rem">
+      <li><span class="sn">4</span>Toujours utiliser <strong>4 espaces</strong> par niveau d'indentation</li>
+      <li><span class="sn">↵</span>La touche <strong>Tab</strong> de ton éditeur le fait automatiquement</li>
+      <li><span class="sn">!</span>Ne mélange jamais espaces et tabulations dans le même fichier</li>
+    </ul>
+  </div></div>
+</div>
+
+</div>
+
+<!-- RECAP BAR -->
+<div style="max-width:920px;margin:2rem auto;padding:0 1rem;position:relative;z-index:1">
+  <div style="background:linear-gradient(135deg,rgba(59,130,246,.08),rgba(247,201,72,.06));border:1px solid rgba(255,255,255,.07);border-radius:16px;padding:1.2rem 1.5rem;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center">
+    <span style="font-family:Orbitron,monospace;font-size:.72rem;color:var(--mut2);font-weight:700;margin-right:4px">TYPES D'ERREURS :</span>
+    <span class="chip chip-red">SyntaxError</span>
+    <span class="chip chip-red">IndentationError</span>
+    <span class="chip chip-amb">NameError</span>
+    <span class="chip chip-amb">TypeError</span>
+    <span class="chip chip-pur">ZeroDivisionError</span>
+    <span class="chip chip-grn">Erreur logique 🐛</span>
+  </div>
+</div>
+
+<footer>
+  <p>🐍 Python Quest · Comprendre Python pas à pas</p>
+</footer>
+
+<script>
+function tog(btn){
+  var card=btn.closest('.card');
+  var ct=card.querySelector('.content');
+  var arr=btn.querySelector('.arr');
+  var lbl=btn.querySelector('.lbl');
+  var open=ct.classList.toggle('open');
+  arr.style.transform=open?'rotate(180deg)':'rotate(0)';
+  lbl.textContent=open?'📖 Masquer':'📖 Voir l\'explication';
+}
+</script>
+</body>
+</html>
